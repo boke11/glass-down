@@ -13,6 +13,8 @@ let shown = '', shownKey = '', lockedUntil = 0, pointerDown = false;
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const time = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+/** With the weekday when it is not today. */
+const later = (ms) => (new Date(ms).toDateString() === new Date().toDateString() ? '' : new Date(ms).toLocaleDateString([], { weekday: 'short' }) + ' ') + time(ms);
 const bac = (c) => (c / 100).toFixed(2);
 const btn = (act, text, cls = '') => `<button class="btn ${cls}" data-act="${act}">${text}</button>`;
 const link = (act, text, cls = '') => `<button class="link ${cls}" data-act="${act}">${text}</button>`;
@@ -134,7 +136,7 @@ const pill = (b) => `<span class="pill">${STATE[b]}</span>`;
 function chart(n, now, extra) {
   const c = E.curve(n, now, extra);
   if (!c) return '';
-  const W = 320, H = 60, span = Math.max(c.end, 10), top = Math.max(0.08, c.peak * 1.1);
+  const W = 320, H = 46, span = Math.max(c.end, 10), top = Math.max(0.08, c.peak * 1.1);
   const x = (t) => 7 + (t / span) * (W - 14), y = (v) => H - 5 - (v / top) * (H - 16);
   const every = Math.max(1, Math.floor(c.points.length / 80));
   const pts = c.points.filter(([t], i) => i % every === 0 || t === c.now || i === c.points.length - 1);
@@ -157,7 +159,8 @@ function numbers(n, now, { hide = false, plain = false } = {}) {
     <div class="split"><h2>Peak</h2>${pill(b)}</div>
     <div class="split"><p class="num peak">${bac(r.peakC)}</p><div class="side"><p class="soft">Now</p><p class="num now-val">${bac(r.nowC)}</p></div></div>
     ${draw ? chart(n, now) : ''}<p class="when${draw ? ' spare' : ''}">${when}</p>
-    <p class="small soft">Your real level can be higher.</p></div>`;
+    ${r.peakC ? `<p class="zero small"><span>Back to 0</span><b>${later(E.clearAt(n, now))} or later</b></p>` : ''}
+    <p class="small soft">Your real level can be higher.${r.peakC ? ' Not for driving.' : ''}</p></div>`;
 }
 
 function current(n, now) {

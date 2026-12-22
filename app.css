@@ -64,7 +64,7 @@ h2 { font: 600 var(--t3) var(--sans); }
 .l1, .l2 { --tone: var(--orange); } .l3, .l4 { --tone: var(--red); }
 .l1 .peak, .l2 .peak { color: var(--orange); } .l3 .peak, .l4 .peak { color: var(--red); }
 .l1 .pill, .l2 .pill { background: rgba(255, 166, 43, .16); color: #ffc06a; } .l3 .pill, .l4 .pill { background: rgba(255, 80, 70, .18); color: #ff9a93; }
-.reading > .small.soft:last-child { margin-top: .5rem; }
+.reading > .small.soft:last-child { margin-top: .25rem; }
 .reading .when.spare { display: none; }
 
 .chart { display: block; width: 100%; margin-top: .25rem; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -73,6 +73,7 @@ h2 { font: 600 var(--t3) var(--sans); }
 .chart .top { fill: var(--card); stroke: var(--tone); stroke-width: 2.500; }
 .chart .dot { fill: #fff; } .chart .halo { fill: var(--tone); opacity: .45; transform-box: fill-box; transform-origin: center; animation: halo 2.600s ease-in-out infinite; }
 @keyframes halo { 50% { transform: scale(1.700); opacity: .15; } }
+.zero { display: flex; justify-content: space-between; margin-top: .25rem; } .zero b { font-weight: 600; }
 .axis { display: flex; justify-content: space-between; margin-top: .5rem; }
 
 .last { display: flex; align-items: center; gap: .75rem; }
@@ -158,7 +159,7 @@ h1.stop { font-size: 6rem; line-height: 6rem; font-weight: 800; letter-spacing: 
 [data-key=done] .link { padding: 0 .5rem; }
 :is([data-key=night], [data-key=done]) .card { padding: .75rem 1rem; } :is([data-key=night], [data-key=done]) .card .two { margin-top: .5rem; } [data-key=night] .head { padding-bottom: .25rem; }
 [data-key=night] .reading .peak { font-size: 4rem; line-height: 4rem; }
-[data-key=night] .drink { min-height: 6.125rem; padding: .5rem .25rem; }
+[data-key=night] .drink { min-height: 5.75rem; padding: .375rem .25rem; }
 
 @media (prefers-reduced-motion: reduce) { .flash::after, .enter .screen, .enter .sheet, .chart .halo { animation: none; } .btn, .drink { transition: none; } }
 @media (max-height: 700px) { .screen { gap: .75rem; } .drink { min-height: 6rem; padding: .5rem .25rem; } .reading .num { font-size: 3.5rem; line-height: 3.5rem; } [data-key=night] .reading .peak { font-size: 3.5rem; line-height: 3.5rem; } [data-key=night] :is(.chart, .axis) { display: none; } [data-key=night] .reading .when.spare { display: block; } .hero { min-height: 8rem; } .card { padding: .75rem 1rem; } }

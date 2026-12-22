@@ -54,7 +54,7 @@ export function drinkingTime(d, next) {
 export const cents = (bac) => Math.round(bac * 100 + 1e-9);
 
 /** Now, and the highest BAC from now on if nothing more is drunk. */
-export function estimate(drinks, water, now, trace) {
+export function estimate(drinks, water, now, trace, untilZero = false) {
   if (!drinks.length) return { now: 0, peak: 0, peakAt: now, nowC: 0, peakC: 0 };
   const list = [...drinks].sort((a, b) => a.start - b.start);
   const t0 = list[0].start;
@@ -87,7 +87,14 @@ export function estimate(drinks, water, now, trace) {
     stepTo(Math.floor(t) + 1);
     if (bac > peak) { peak = bac; peakT = t; }
   }
-  return { now: current, peak, peakAt: t0 + peakT * MIN, nowC: cents(current), peakC: cents(peak) };
+  const result = { now: current, peak, peakAt: t0 + peakT * MIN, nowC: cents(current), peakC: cents(peak) };
+  if (untilZero && peak > 0) {
+    // Start again from now, pass the peak, and go on until everything is cleared (at most a week ahead).
+    t = tNow; bac = current; prev = total(t);
+    while (t < tNow + 7 * 1440 && (t < peakT || bac > 0)) stepTo(Math.floor(t) + 1);
+    result.zeroAt = t0 + t * MIN;
+  }
+  return result;
 }
 
 /* ---------- state ---------- */
@@ -148,6 +155,12 @@ export function curve(n, now, extra) {
 }
 
 export const nightEstimate = (n, now, extra) => estimate(extra ? [...counted(n), extra] : counted(n), n.water, now);
+
+/** When the estimate is back to exactly 0 with nothing more to drink, rounded up to a quarter of an hour. Null if it is 0 now. */
+export function clearAt(n, now) {
+  const { zeroAt } = estimate(counted(n), n.water, now, undefined, true);
+  return zeroAt == null ? null : Math.ceil(zeroAt / (15 * MIN)) * 15 * MIN;
+}
 
 export const levels = (n) => (n.strict || notEaten(n.levelFood) ? STRICT : EATEN);
 export const band = (c, lv) => lv.filter((x) => c >= x).length;

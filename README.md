@@ -11,6 +11,7 @@ It works offline. There are no accounts, no tracking and no server: everything y
 ## What it does
 
 - Shows your level now, and the peak still to come if you drink nothing more.
+- Shows roughly when the estimate is back to 0. It can be later, and it is not a time to drive.
 - Checks each drink **before** it is added, and warns or stops you if it takes you too far.
 - Lets you choose the size and strength of every drink, and remembers your last choice.
 - Shows your own sober message and a ride-home button when it is time to stop.
