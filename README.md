@@ -44,7 +44,8 @@ To get a new version, open the app while online, close it fully, then open it ag
 ## Your data
 
 - It is stored only on your phone, in the browser's own storage (IndexedDB).
-- **Reset app** in "Your details", or **Reset** on the "Done for tonight" screen, deletes everything. So does deleting the home screen app.
+- **Reset app** in "Your details" deletes everything. So does deleting the home screen app.
+- **Clear** on the "Done for tonight" screen is for testing: it removes only the current night, including its stop.
 - "Copy my summary" gives you a text copy to keep. It cannot be loaded back in.
 
 ## How the estimate works

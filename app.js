@@ -95,14 +95,17 @@ function setup() {
     ${editing ? `<div class="links">${link('close', 'Back without saving')}${link('erase-ask', 'Reset app', 'danger')}</div>` : ''}`)];
 }
 
-/** Between nights, or once a stop is on (there it takes a 3-second hold). Never while a stop screen waits for an answer. */
+/** Between nights this deletes everything. Once a stop is on it clears only tonight, and takes a 3-second hold.
+    Never while a stop screen waits for an answer. */
 const canErase = () => !!state.profile && !state.awaiting && (!state.night || (state.night.stopOn && !state.night.screen));
-const erase = (n, now) => ['erase', sheet(`<h1>Reset the app?</h1>
-    <p>This deletes your details, dry days and history${n ? ", and tonight's stop and drinks" : ''}. It cannot be undone.</p>
-    ${n ? '<div class="note"><p>The app will show 0.00 even if you have been drinking. If this was not a test, keep your stop on.</p></div>'
-      : '<p class="soft">To keep a record, go back and use "Copy my summary" first.</p>'}
-    <div class="stack">${btn('close', n ? 'Keep my stop on' : 'Keep my data', 'huge go')}${n
-      ? '<button class="btn huge danger hold" data-hold="erase">Hold 3 seconds to delete</button>' : btn('erase', 'Delete everything', 'huge danger')}</div>`, n ? done(n, now) : setup())];
+const erase = (n, now) => (n ? ['erase', sheet(`<h1>Clear tonight?</h1>
+    <p>This removes tonight's drinks and turns the stop off. Your details, dry days and past nights stay.</p>
+    <div class="note"><p>The app will show 0.00 even if you have been drinking. If this was not a test, keep your stop on.</p></div>
+    <div class="stack">${btn('close', 'Keep my stop on', 'huge go')}<button class="btn huge danger hold" data-hold="erase">Hold 3 seconds to clear</button></div>`, done(n, now))]
+  : ['erase', sheet(`<h1>Reset the app?</h1>
+    <p>This deletes your details, dry days and history from this phone. It cannot be undone.</p>
+    <p class="soft">To keep a record, go back and use "Copy my summary" first.</p>
+    <div class="stack">${btn('close', 'Keep my data', 'huge go')}${btn('erase', 'Delete everything', 'huge danger')}</div>`, setup())]);
 
 function start() {
   const doctor = E.flagged(state), n = state.dry.length;
@@ -195,7 +198,7 @@ function done(n, now) {
     ${numbers(n, now, { plain: care })}
     ${E.canFinish(n, now) || E.canFast(n, now) ? current(n, now) : ''}
     <div class="stack push">${early(n, now)}${rideButton()}${care ? btn('friend', 'Show this to a friend', 'mid') : ''}</div>
-    <div class="links">${undoLink(n, now)}${link('more', 'I drank more')}${link('sos', 'Emergency')}${link('erase-ask', 'Reset')}</div>`, care ? 'hot' : 'warm')];
+    <div class="links">${undoLink(n, now)}${link('more', 'I drank more')}${link('sos', 'Emergency')}${link('erase-ask', 'Clear')}</div>`, care ? 'hot' : 'warm')];
 }
 
 /** The number that triggered the stop, with the curve that leads there. */
@@ -371,7 +374,8 @@ const actions = {
   'erase-ask'() { if (canErase()) over = { v: 'erase', back: over }; },
   erase() {
     if (over?.v !== 'erase' || !canErase()) return;
-    state = E.newState(); form = {}; errors = {}; over = null;
+    if (state.night) E.discardNight(state); else state = E.newState();
+    form = {}; errors = {}; over = null;
     return true;
   },
   'save-profile'() {

@@ -200,6 +200,13 @@ export function cancelNight(state) {
   if (state.night && canCancel(state.night)) state.night = null;
 }
 
+/** Throws away the current night only. Details, history, dry days and usual sizes stay. */
+export function discardNight(state) {
+  if (!state.night) return;
+  state.dry = [...new Set([...state.dry, ...(state.night.dryRemoved ?? [])])].sort();
+  state.night = null;
+}
+
 /** Food always changes later drinks. It sets the levels only before the first drink tap. */
 export function setFood(state, food) {
   const n = state.night;
@@ -230,7 +237,9 @@ function add(state, drink, now) {
   n.drinks.push(drink);
   n.lastAt = Math.max(n.lastAt, drink.start);
   n.checkin = null;
-  state.dry = state.dry.filter((k) => k !== n.day && k !== dayKey(now));
+  const lost = state.dry.filter((k) => k === n.day || k === dayKey(now));
+  n.dryRemoved = [...(n.dryRemoved ?? []), ...lost]; // given back if the night turns out to be a test
+  state.dry = state.dry.filter((k) => !lost.includes(k));
 }
 
 /** Tap on a drink button: check first, then either ask (gate) or save. */
