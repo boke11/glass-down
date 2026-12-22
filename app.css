@@ -149,7 +149,8 @@ h1.stop { font-size: 6rem; line-height: 6rem; font-weight: 800; letter-spacing: 
 .error { background: var(--orange); color: #000; padding: calc(env(safe-area-inset-top) + .75rem) 1rem .75rem; font-weight: 600; }
 
 [data-key=done] .screen, [data-key=night] .screen { gap: .75rem; }
-[data-key=night] .card { padding: .75rem 1rem; } [data-key=night] .card .two { margin-top: .5rem; } [data-key=night] .head { padding-bottom: .25rem; }
+[data-key=done] .link { padding: 0 .5rem; }
+:is([data-key=night], [data-key=done]) .card { padding: .75rem 1rem; } :is([data-key=night], [data-key=done]) .card .two { margin-top: .5rem; } [data-key=night] .head { padding-bottom: .25rem; }
 [data-key=night] .reading .peak { font-size: 4rem; line-height: 4rem; }
 [data-key=night] .drink { min-height: 6.125rem; padding: .5rem .25rem; }
 
