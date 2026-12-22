@@ -18,10 +18,11 @@ const btn = (act, text, cls = '') => `<button class="btn ${cls}" data-act="${act
 const link = (act, text, cls = '') => `<button class="link ${cls}" data-act="${act}">${text}</button>`;
 const err = (k) => (errors[k] ? `<p class="bad" role="alert">${errors[k]}</p>` : '');
 const PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.600 2.500c.6-.2 1.300.1 1.600.7l1.800 3.900c.2.500.1 1.100-.3 1.500L8 10.300c1.200 2.400 3.200 4.400 5.700 5.700l1.700-1.700c.4-.4 1-.5 1.500-.3l3.900 1.800c.6.300.9 1 .7 1.600l-.9 3.100c-.2.700-.8 1.100-1.500 1.100C10.400 21.600 2.400 13.600 2.400 4.900c0-.7.4-1.300 1.100-1.500z"/></svg>';
-const sos = `<div class="top"><button class="sos" data-act="sos">${PHONE}Someone won't wake up</button></div>`;
-/** sky: 'night' | 'dusk' | 'hot' | 'amber' | 'red' */
-const page = (body, { cls = '', top = true, sky = 'night' } = {}) => `<div class="${cls}" data-sky="${sky}"><div class="screen">${top ? sos : ''}${body}</div></div>`;
-const skyFor = (n, now) => { const b = n.stopOn ? n.maxBand : E.band(E.nightEstimate(n, now).peakC, E.levels(n)); return b >= E.DANGER ? 'hot' : b >= E.NUDGE ? 'dusk' : 'night'; };
+const sosBtn = `<button class="sos" data-act="sos">${PHONE}Someone won't wake up</button>`;
+const page = (body, { cls = '', top = true, sky = '', title = '' } = {}) =>
+  `<div class="${cls}" data-sky="${sky}"><div class="screen">${top ? `<div class="top">${title && `<h1>${title}</h1>`}${sosBtn}</div>` : ''}${body}</div></div>`;
+/** A card sliding up over a dimmed, inactive screen. */
+const sheet = (body, behind) => `<div data-sky=""><div class="sheet" role="dialog" aria-modal="true">${body}</div><div class="behind" inert aria-hidden="true">${behind[1]}</div></div>`;
 const installed = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const rideButton = (cls = 'go') => `<a class="btn huge ${cls}" href="${esc(state.profile.ride)}"${/^https?:/i.test(state.profile.ride) ? ' target="_blank" rel="noopener noreferrer"' : ''}>Get a ride home</a>`;
 
@@ -33,13 +34,15 @@ const GLASS = {
   strong: '<path class="fill" d="M8.800 16h18.400l-1.700 23h-15z"/><path d="M8 9h20l-2.500 31h-15zM20 16l5-13"/>',
   custom: '<path d="M18 10v24M6 22h24"/>',
 };
-const dot = (k) => `<span class="dot ${k}"><svg viewBox="0 0 36 44" aria-hidden="true">${GLASS[k]}</svg></span>`;
-const HINT = { beer: '500 ml, 5%', wine: '150 ml, 12%', liquor: '50 ml, 40%', mixed: '50 ml liquor', strong: 'Or if not sure', custom: 'Enter size' };
+const dot = (k) => `<svg class="icon" viewBox="0 0 36 44" aria-hidden="true">${GLASS[k]}</svg>`;
+const HINT = { beer: '500 ml, 5%', wine: '150 ml, 12%', liquor: '50 ml, 40%', mixed: '50 ml liquor', strong: 'If not sure', custom: 'Enter size' };
 const drinkButtons = () => `<div class="drinks">${Object.entries(E.DRINKS).map(([k, d]) =>
   `<button class="drink" data-act="drink" data-type="${k}">${dot(k)}<span><b>${d.name}</b><span class="sub">${HINT[k]}</span></span></button>`).join('')}</div>`;
-const upturned = `<svg class="glass" viewBox="0 0 96 96" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M35 14h26l11 64H24z" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="4.500"/><path d="M42 24l-6 42" stroke="#fff" stroke-opacity=".5" stroke-width="4"/><path d="M8 80h80" stroke="#64d2ff" stroke-width="5"/></svg>`;
-const octagon = (ink) => `<svg class="symbol" viewBox="0 0 96 96" aria-hidden="true"><path d="M31 6h34l25 25v34L65 90H31L6 65V31z" fill="${ink}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/><path d="M48 26v27M48 68v.1" stroke="${ink === '#fff' ? '#c00018' : '#ffb01f'}" stroke-width="9" stroke-linecap="round"/></svg>`;
+const octagon = (ink) => `<svg class="symbol" viewBox="0 0 96 96" aria-hidden="true"><path d="M31 6h34l25 25v34L65 90H31L6 65V31z" fill="${ink}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/><path d="M48 26v27M48 68v.1" stroke="${ink === '#fff' ? '#c20016' : '#ffa51f'}" stroke-width="9" stroke-linecap="round"/></svg>`;
 const water = `<svg class="symbol" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 6c14 18 27 32 27 49a27 27 0 0 1-54 0C21 38 34 24 48 6z" fill="#64d2ff"/><path d="M35 57a14 14 0 0 0 11 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
+const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg>';
+const go = (act, text) => `<button class="row" data-act="${act}"><span>${text}</span>${CHEVRON}</button>`;
+const fromSober = () => `<div class="card"><p class="small soft">From sober you</p><p class="message">${esc(state.profile.message)}</p></div>`;
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
 const foodPick = (act, current) => `<div class="group">${Object.entries(E.FOOD).map(([k, f]) =>
   `<button type="button" class="row" data-act="${act}" data-food="${k}" aria-pressed="${k === current}"><span>${f.name}</span>${CHECK}</button>`).join('')}</div>`;
@@ -67,27 +70,25 @@ function setup() {
       <div><div class="group">${input('ride', 'Ride home', 'class="long" placeholder="Link or phone" autocapitalize="off" autocorrect="off" spellcheck="false"')}</div>
         <p class="foot">A taxi app link or a phone number.</p></div>
       <fieldset><legend class="head">Do you drink most days, or get shaky, sweaty or sick without alcohol?</legend>${pick('dependence', [['yes', 'Yes'], ['no', 'No']])}${err('dependence')}</fieldset>
-      ${form.dependence === 'yes' ? '<div class="note"><p class="big">See a doctor before cutting down. Sudden withdrawal can be dangerous.</p></div>' : ''}
+      ${form.dependence === 'yes' ? '<div class="note"><p class="t2">See a doctor before cutting down. Sudden withdrawal can be dangerous.</p></div>' : ''}
       <div class="note"><p>Never mix alcohol with sleeping pills or anxiety medicine.</p></div>
       ${Object.keys(errors).length ? '<p class="bad" role="alert">Some answers above need fixing.</p>' : ''}
     </form>
-    ${btn('save-profile', 'Save', 'go')}
+    ${btn('save-profile', 'Save', 'huge go')}
     ${editing ? `<div class="links">${link('close', 'Back without saving')}</div>` : ''}`)];
 }
 
 function start() {
   const doctor = E.flagged(state), n = state.dry.length;
   return ['start', page(`
-    ${doctor ? `<div class="note"><div><h2>Talk to a doctor</h2><p>You have had two or more nights past your hard stop or with a memory gap. Your summary below can help.</p></div></div>` : ''}
-    <div class="mid-page">
-      ${n ? `<h1 class="dry"><b>${n}</b> dry day${n === 1 ? "" : "s"} in total</h1>` : `${upturned}<h1>What about tonight?</h1><p class="soft big">No dry days counted yet</p>`}
-      ${state.dry.includes(E.dayKey(Date.now())) ? '<p class="soft big">Today is counted.</p>' : ''}
-    </div>
-    <div class="stack">
+    ${doctor ? `<div class="note"><div><h2>Talk to a doctor</h2><p class="soft">You have had two or more nights past your hard stop or with a memory gap. Your summary below can help.</p></div></div>` : ''}
+    <div class="card stat"><div><h2>Dry days in total</h2>${state.dry.includes(E.dayKey(Date.now())) ? '<p class="small soft">Today is counted</p>' : ''}</div><p class="num" id="dry">${n}</p></div>
+    ${fromSober()}
+    <div class="group">${go('summary', 'Copy my summary')}${go('settings', 'Your details')}</div>
+    <div class="stack push">
       ${btn('dry', 'Not drinking tonight', 'huge go')}
       ${btn('start', 'Start', 'huge')}
-    </div>
-    <div class="links">${link('summary', 'Copy my summary')}${link('settings', 'Your details')}</div>`)];
+    </div>`, { title: 'Tonight' })];
 }
 
 function begin(n) {
@@ -101,17 +102,17 @@ function begin(n) {
 }
 
 const MIN_SHOWN = 30000;
-function numbers(n, now, mini) {
-  const r = E.nightEstimate(n, now);
+const STATE = ['', 'Time for water', 'Over your limit', 'Blackout level', 'Blackout level'];
+function numbers(n, now, hide) {
+  const r = E.nightEstimate(n, now), b = E.band(r.peakC, E.levels(n));
   const rising = r.peakAt - now > MIN_SHOWN && r.peak > r.now;
-  const when = E.liveDrinks(n).length && r.peakC ? (rising ? 'around ' + time(r.peakAt) : 'at its highest now') : '';
-  if (mini) return `<div class="card"><div class="pair">
-      <div><h2 class="soft">Now</h2><p class="num now-val">${bac(r.nowC)}</p></div>
-      <div><h2 class="soft">Peak</h2><p class="num peak">${bac(r.peakC)}</p><p class="small">${when}</p></div></div>
-    <p class="soft small">Estimates. Your real level can be higher.</p></div>`;
-  return `<div class="reading"><h2>Peak</h2><p class="num peak">${bac(r.peakC)}</p>${when ? `<p class="when">${when}</p>` : ''}
-    <p class="nowline">Now <span class="num now-val">${bac(r.nowC)}</span></p>
-    <p class="soft small">Estimates. Your real level can be higher.</p></div>`;
+  const when = E.liveDrinks(n).length && r.peakC ? (rising ? 'Around ' + time(r.peakAt) : 'At its highest now') : 'No drinks counting now';
+  if (hide) return '<div class="card reading"><h2>Peak</h2><p class="num">–</p></div>';
+  return `<div class="card reading l${b}">
+    <div class="split"><div><h2>Peak</h2><p class="num peak">${bac(r.peakC)}</p></div>
+      <div class="side"><h2>Now</h2><p class="num now-val">${bac(r.nowC)}</p></div></div>
+    <p>${b ? `<span class="state">${STATE[b]}.</span> ` : ''}${when}</p>
+    <p class="small soft">Estimates. Your real level can be higher.</p></div>`;
 }
 
 function current(n, now) {
@@ -119,84 +120,82 @@ function current(n, now) {
   if (!d) return '';
   const left = Math.ceil(60 - (now - d.start) / E.MIN), c = 2 * Math.PI * 23;
   const b = [E.canFinish(n, now) && btn('finished', 'Finished', 'mid'), E.canFast(n, now) && btn('fast', 'Fast', 'mid')].filter(Boolean);
-  return `<div class="card"><div class="last">${dot(d.type)}<div><b>${E.DRINKS[d.type].name}</b><p class="soft">${time(d.start)}, drink ${E.liveDrinks(n).length} tonight</p></div>
+  return `<div class="card"><div class="last">${dot(d.type)}<div><b>${E.DRINKS[d.type].name}</b><p class="small soft">${time(d.start)}, drink ${E.liveDrinks(n).length} tonight</p></div>
     ${left > 0 && !n.stopOn ? `<div class="ring" role="img" aria-label="One-hour timer, ${left} minutes left"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><circle class="arc" cx="26" cy="26" r="23" stroke-dasharray="${(c * left / 60).toFixed(1)} ${c.toFixed(1)}"/></svg>${left}m</div>` : ''}</div>
     ${b.length ? `<div class="two">${b.join('')}</div>` : ''}</div>`;
 }
 const undoLink = (n, now) => (E.canUndo(n, now) ? link('undo', `Undo ${E.DRINKS[E.lastDrink(n).type].name.toLowerCase()}`) : '');
 const early = (n, now) => (E.canCheckinEarly(n, now) ? btn('checkin', 'Morning check-in', 'mid') : '');
 
-function nightHome(n, now) {
+function nightHome(n, now, hide) {
   const any = E.liveDrinks(n).length > 0;
   return ['night', page(`
-    ${numbers(n, now)}
-    ${any ? '' : '<p class="big center">Tap first, then pick up the glass.</p>'}
+    ${numbers(n, now, hide)}
+    ${any && !hide ? current(n, now) : ''}
     ${early(n, now)}
-    <div class="push stack">${current(n, now)}${drinkButtons()}</div>
-    <div class="links">${undoLink(n, now)}${link('ate', any ? 'I just ate' : `Food: ${E.FOOD[n.food].name}`)}${E.canCancel(n) ? link('cancel-night', 'Not drinking after all') : ''}</div>`, { sky: skyFor(n, now) })];
+    <div class="push"><h2 class="head">Tap first, then pick up the glass</h2>${drinkButtons()}</div>
+    <div class="links">${undoLink(n, now)}${link('ate', any ? 'I just ate' : `Food: ${E.FOOD[n.food].name}`)}${E.canCancel(n) ? link('cancel-night', 'Not drinking') : ''}</div>`, { title: 'Tonight' })];
 }
 
 function done(n, now) {
   const care = n.maxBand >= E.DANGER;
   return ['done', page(`
-    <div class="mid-page">${care ? '' : upturned}
     <h1>Done for tonight. Go home.</h1>
-    <p class="message">${esc(state.profile.message)}</p></div>
-    ${care ? '<div class="note"><p class="big">No more alcohol. Stay with someone. Sleep on your side with someone checking on you.</p></div>' : ''}
-    <div class="stack">${early(n, now)}${rideButton()}${care ? btn('friend', 'Show this to a friend', 'mid') : ''}</div>
-    ${numbers(n, now, true)}
+    ${care ? '<div class="note"><p>No more alcohol. Stay with someone. Sleep on your side with someone checking on you.</p></div>' : ''}
+    ${fromSober()}
+    ${numbers(n, now)}
     ${E.canFinish(n, now) || E.canFast(n, now) ? current(n, now) : ''}
-    <div class="links">${undoLink(n, now)}${link('more', 'I drank more')}</div>`, { sky: skyFor(n, now) })];
+    <div class="stack push">${early(n, now)}${rideButton()}${care ? btn('friend', 'Show this to a friend', 'mid') : ''}</div>
+    <div class="links">${undoLink(n, now)}${link('more', 'I drank more')}</div>`)];
 }
 
 function gate(g) {
   const x = bac(g.peakC);
-  const hold = `<button class="link hold" data-hold="drank">I already drank it (hold for 3 seconds)</button>`;
+  const hold = `<button class="link quiet hold" data-hold="drank">I already drank it (hold for 3 seconds)</button>`;
   if (g.band === E.BIG) return ['gate-big', page(`
-    <div class="mid-page"><h1 class="stop">STOP.</h1><p class="big">This drink takes you into blackout level. Do not drink it.</p></div>
-    <div class="stack">${btn('skip', 'Put it down', 'huge')}${btn('friend', 'Show this to a friend', 'mid second')}</div>
+    <div class="mid-page"><h1 class="stop">STOP.</h1><p class="t2">This drink takes you into blackout level. Do not drink it.</p></div>
+    <div class="stack">${btn('skip', 'Put it down', 'huge')}${btn('friend', 'Show this to a friend', 'second')}</div>
     <div class="links">${hold}</div>`, { cls: 'full red', sky: 'red' })];
-  const links = `<div class="links">${link('drank', 'I already drank it')}${link('wrong', 'Wrong button')}</div>`;
+  const links = `<div class="links">${link('drank', 'I already drank it', 'quiet')}${link('wrong', 'Wrong button', 'quiet')}</div>`;
   if (g.band === E.DANGER) return ['gate-danger', page(`
-    <div class="mid-page">${octagon('#fff')}<h1>Blackout likely. No more alcohol. Stay with someone.</h1><p class="big">This drink takes you to about ${x}.</p></div>
-    <div class="stack">${btn('skip', 'Skip it', 'huge')}${btn('friend', 'Show this to a friend', 'mid second')}</div>${links}`, { cls: 'full red', sky: 'red' })];
+    <div class="mid-page">${octagon('#fff')}<h1>Blackout likely. No more alcohol. Stay with someone.</h1><p class="t2">This drink takes you to about ${x}.</p></div>
+    <div class="stack">${btn('skip', 'Skip it', 'huge')}${btn('friend', 'Show this to a friend', 'second')}</div>${links}`, { cls: 'full red', sky: 'red' })];
   return ['gate-hard', page(`
-    <div class="mid-page">${octagon('#1c1100')}<h1>This drink takes you to about ${x}. That's over your limit.</h1></div>
+    <div class="mid-page">${octagon('#000')}<h1>This drink takes you to about ${x}. That's over your limit.</h1></div>
     ${btn('skip', 'Skip it', 'huge')}${links}`, { cls: 'full amber', sky: 'amber' })];
 }
 
 function alert(a) { // the drink is already logged, so there is nothing left to skip
   const x = bac(a.peakC);
   if (a.band === E.BIG) return ['alert-big', page(`
-    <div class="mid-page"><h1 class="stop">STOP.</h1><p class="big">You are heading for about ${x}. That is blackout level. Do not drink any more.</p></div>
-    <div class="stack">${btn('dismiss', 'Put it down', 'huge')}${btn('friend', 'Show this to a friend', 'mid second')}</div>`, { cls: 'full red', sky: 'red' })];
+    <div class="mid-page"><h1 class="stop">STOP.</h1><p class="t2">You are heading for about ${x}. That is blackout level. Do not drink any more.</p></div>
+    <div class="stack">${btn('dismiss', 'Put it down', 'huge')}${btn('friend', 'Show this to a friend', 'second')}</div>`, { cls: 'full red', sky: 'red' })];
   if (a.band === E.DANGER) return ['alert-danger', page(`
-    <div class="mid-page">${octagon('#fff')}<h1>Blackout likely. No more alcohol. Stay with someone.</h1><p class="big">You are heading for about ${x}.</p></div>
-    <div class="stack">${btn('dismiss', "I'm stopping", 'huge')}${btn('friend', 'Show this to a friend', 'mid second')}</div>`, { cls: 'full red', sky: 'red' })];
+    <div class="mid-page">${octagon('#fff')}<h1>Blackout likely. No more alcohol. Stay with someone.</h1><p class="t2">You are heading for about ${x}.</p></div>
+    <div class="stack">${btn('dismiss', "I'm stopping", 'huge')}${btn('friend', 'Show this to a friend', 'second')}</div>`, { cls: 'full red', sky: 'red' })];
   return ['alert-hard', page(`
-    <div class="mid-page">${octagon('#1c1100')}<h1>You are heading for about ${x}. That's over your limit.</h1></div>
+    <div class="mid-page">${octagon('#000')}<h1>You are heading for about ${x}. That's over your limit.</h1></div>
     ${btn('dismiss', "I'm stopping", 'huge')}`, { cls: 'full amber', sky: 'amber' })];
 }
 
 const care = () => ['care', page(`
-    <div class="mid-page"><h1>Don't be alone tonight.</h1><p class="big">Get a ride. Sleep on your side with someone checking on you.</p></div>
-    <div class="stack">${rideButton('')}${btn('friend', 'Show this to a friend', 'mid second')}</div>
+    <div class="mid-page"><h1>Don't be alone tonight.</h1><p class="t2">Get a ride. Sleep on your side with someone checking on you.</p></div>
+    <div class="stack">${rideButton('')}${btn('friend', 'Show this to a friend', 'second')}</div>
     <div class="links">${link('dismiss', 'Continue')}</div>`, { cls: 'full red', sky: 'red' })];
 
-const warn = (w) => ['warn', page(`
-    <div class="mid-page">${water}<h1>${w.nudge ? 'Switch to water or a soft drink now.' : 'You are drinking fast.'}</h1>
-    ${w.speed ? `<p class="big soft">That is two drinks within ${w.speed} minutes. ${w.nudge ? 'Slow down.' : 'Slow down. The last one has not fully hit you yet.'}</p>` : ''}</div>
-    ${btn('dismiss', 'OK', 'huge go')}`, { sky: w.nudge ? 'dusk' : 'night' })];
+const warn = (w, n, now) => ['warn', sheet(`${water}
+    <h1>${w.nudge ? 'Switch to water or a soft drink now.' : 'You are drinking fast.'}</h1>
+    ${w.speed ? `<p class="soft">That is two drinks within ${w.speed} minutes. ${w.nudge ? 'Slow down.' : 'Slow down. The last one has not fully hit you yet.'}</p>` : ''}
+    <div class="stack">${btn('dismiss', 'OK', 'huge go')}</div>`, nightHome(n, now))];
 
-const since = (n) => ['since', page(`
-    <div class="mid-page"><h1>Any drinks since ${time(E.lastDrink(n).start)}?</h1></div>
-    <div class="stack">${btn('since-no', 'No', 'huge')}${btn('since-yes', 'Yes', 'huge')}${btn('since-unsure', 'Not sure', 'huge')}</div>`)];
+const since = (n, now) => ['since', sheet(`<h1>Any drinks since ${time(E.lastDrink(n).start)}?</h1>
+    <div class="stack">${btn('since-no', 'No', 'huge')}${btn('since-yes', 'Yes', 'huge')}${btn('since-unsure', 'Not sure', 'huge')}</div>`, nightHome(n, now, true))];
 
 const picker = (n, now) => ['picker', page(`
-    <h1>What did you drink?</h1><p class="soft big">Add them one at a time. ${E.liveDrinks(n).length} logged tonight.</p>
+    <h1>What did you drink?</h1><p class="soft">Add them one at a time. ${E.liveDrinks(n).length} logged tonight.</p>
     <div class="push">${drinkButtons()}</div>
-    ${btn('close', "That's all", 'go')}
-    <div class="links">${undoLink(n, now)}</div>`, { sky: skyFor(n, now) })];
+    ${btn('close', "That's all", 'huge go')}
+    <div class="links">${undoLink(n, now)}</div>`, {})];
 
 const custom = () => ['custom', page(`
     <h1>Custom drink</h1>
@@ -213,7 +212,7 @@ const ate = (n) => ['ate', page(`
 const sosPage = () => ['sos', page(`
     <div class="mid-page"><h1>Call 103 now if someone:</h1>
     <div class="signs"><p class="row">can't be woken</p><p class="row">is breathing slowly</p><p class="row">vomits while passed out</p></div>
-    <p class="big">Roll them onto their side. Stay with them.</p></div>
+    <p class="t2">Roll them onto their side. Stay with them.</p></div>
     <a class="btn huge" href="tel:103">Call 103</a>
     <div class="links">${link('close', 'Back')}</div>`, { cls: 'full red', top: false, sky: 'red' })];
 
@@ -250,8 +249,8 @@ function view() {
   if (over?.v === 'summary') return summaryPage();
   if (!n) return start();
   const s = n.screen;
-  if (s) return s.kind === 'begin' ? begin(n) : s.kind === 'gate' ? gate(s) : s.kind === 'alert' ? alert(s) : s.kind === 'care' ? care() : warn(s);
-  if (ask && E.shouldAsk(n, now)) return since(n);
+  if (s) return s.kind === 'begin' ? begin(n) : s.kind === 'gate' ? gate(s) : s.kind === 'alert' ? alert(s) : s.kind === 'care' ? care() : warn(s, n, now);
+  if (ask && E.shouldAsk(n, now)) return since(n, now);
   if (over?.v === 'custom') return custom();
   if (over?.v === 'picker') return picker(n, now);
   if (over?.v === 'ate') return ate(n);
@@ -410,7 +409,7 @@ async function opened() {
   catch {
     saveFailed = true;
     if (!state) { // never start empty on top of data we could not read
-      root.innerHTML = page('<h1>Could not read your data.</h1><p class="big">Close the app completely and open it again. Until it works, do not trust any number and do not drink more.</p><div class="push"><a class="btn go" href="./">Try again</a></div>', { top: false });
+      root.innerHTML = page('<h1>Could not read your data.</h1><p class="t2">Close the app completely and open it again. Until it works, do not trust any number and do not drink more.</p><div class="push"><a class="btn go" href="./">Try again</a></div>', { top: false });
       return;
     }
   }
