@@ -54,7 +54,7 @@ export function drinkingTime(d, next) {
 export const cents = (bac) => Math.round(bac * 100 + 1e-9);
 
 /** Now, and the highest BAC from now on if nothing more is drunk. */
-export function estimate(drinks, water, now) {
+export function estimate(drinks, water, now, trace) {
   if (!drinks.length) return { now: 0, peak: 0, peakAt: now, nowC: 0, peakC: 0 };
   const list = [...drinks].sort((a, b) => a.start - b.start);
   const t0 = list[0].start;
@@ -74,6 +74,7 @@ export function estimate(drinks, water, now) {
     bac = Math.max(0, bac + (a - prev) - ELIMINATION * (next - t));
     prev = a;
     t = next;
+    trace?.push([t, bac]);
   };
   while (t < tNow) {
     if (bac === 0 && t > last + 1440) { t = tNow; prev = total(t); break; }
@@ -134,6 +135,16 @@ export const lastDrink = (n) => counted(n).at(-1) ?? null;
 export function clock(state, now) {
   const n = state.night;
   return n ? Math.max(now, n.startedAt, n.lastAt) : now;
+}
+
+/** Points [minutes, BAC] from the first drink to now, or to the peak if that is still ahead. Never further. */
+export function curve(n, now, extra) {
+  const drinks = extra ? [...counted(n), extra] : counted(n);
+  if (!drinks.length) return null;
+  const all = [[0, 0]], r = estimate(drinks, n.water, now, all);
+  const start = Math.min(...drinks.map((d) => d.start)), tNow = Math.max(0, (now - start) / MIN);
+  const end = r.peak > r.now ? (r.peakAt - start) / MIN : tNow;
+  return { start, now: tNow, end, level: r.now, peak: r.peak, points: all.filter(([t]) => t <= end + 1e-6) };
 }
 
 export const nightEstimate = (n, now, extra) => estimate(extra ? [...counted(n), extra] : counted(n), n.water, now);

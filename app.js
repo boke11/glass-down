@@ -17,29 +17,36 @@ const bac = (c) => (c / 100).toFixed(2);
 const btn = (act, text, cls = '') => `<button class="btn ${cls}" data-act="${act}">${text}</button>`;
 const link = (act, text, cls = '') => `<button class="link ${cls}" data-act="${act}">${text}</button>`;
 const err = (k) => (errors[k] ? `<p class="bad" role="alert">${errors[k]}</p>` : '');
-const page = (body) => `<div><div class="screen">${body}</div></div>`;
+/** tone: the light behind the screen. '' night, 'warm' from the nudge level, 'hot' at blackout level */
+const page = (body, tone = '') => `<div class="lit ${tone}"><div class="screen">${body}</div></div>`;
+const toneOf = (b) => (b >= E.DANGER ? 'hot' : b >= E.NUDGE ? 'warm' : '');
 /** A card sliding up over a dimmed, inactive screen. */
 const sheet = (body, behind) => `<div><div class="sheet" role="dialog" aria-modal="true">${body}</div><div class="behind" inert aria-hidden="true">${behind[1]}</div></div>`;
 const installed = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const rideButton = (cls = 'go') => `<a class="btn huge ${cls}" href="${esc(state.profile.ride)}"${/^https?:/i.test(state.profile.ride) ? ' target="_blank" rel="noopener noreferrer"' : ''}>Get a ride home</a>`;
 
 const GLASS = {
-  beer: '<path class="fill" d="M7 18h15v19H7z"/><path d="M6 8h17v30H6zM23 14h5a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-5"/>',
-  wine: '<path class="fill" d="M8.500 15h19c0 7-4 11-9.500 11s-9.500-4-9.500-11z"/><path d="M9 5h18c2 13-2 21-9 21S7 18 9 5zM18 26v13M11 40h14"/>',
-  liquor: '<path class="fill" d="M9.500 22h17l-2 16h-13z"/><path d="M7 12h22l-3 27H10z"/>',
-  mixed: '<path class="fill" d="M9.500 27h17l-1 12h-15z"/><path d="M8 9h20l-2.500 31h-15zM20 20l5-17"/>',
-  strong: '<path class="fill" d="M8.800 16h18.400l-1.700 23h-15z"/><path d="M8 9h20l-2.500 31h-15zM20 16l5-13"/>',
-  custom: '<path d="M18 10v24M6 22h24"/>',
+  beer: '<path d="M33 20h3a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5h-3" fill="none" stroke="#c9d1e0" stroke-width="3"/><rect x="10" y="12" width="23" height="32" rx="5" fill="#f2a626"/><path d="M17.500 24v13M25.500 24v13" stroke="#c67c10" stroke-width="3" stroke-linecap="round"/><path d="M12 20a5 5 0 0 1-1.500-9.700A6.500 6.500 0 0 1 22 6.500a6 6 0 0 1 10.500 4A4.800 4.800 0 0 1 31.500 20z" fill="#fff3d9"/>',
+  wine: '<path d="M14 4h20c2.500 14-1 24-10 24S11.500 18 14 4z" fill="#fff" fill-opacity=".16"/><path d="M13 14h22c0 8.500-3.500 14-11 14s-11-5.500-11-14z" fill="#d6416c"/><path d="M17.500 17.500c.2 2.500 1 4.500 2.300 6" fill="none" stroke="#f39ab3" stroke-width="2.500" stroke-linecap="round"/><path d="M24 28v14M16 43.500h16" stroke="#c9d1e0" stroke-width="3" stroke-linecap="round"/>',
+  liquor: '<path d="M10 11h28l-3.600 30a3 3 0 0 1-3 2.600H16.600a3 3 0 0 1-3-2.600z" fill="#fff" fill-opacity=".18"/><path d="M11.700 23h24.600l-2 15.700a2 2 0 0 1-2 1.800H15.700a2 2 0 0 1-2-1.800z" fill="#6fc0fb"/><path d="M17 27l1 8" stroke="#d3eeff" stroke-width="2.500" stroke-linecap="round"/>',
+  mixed: '<path d="M27 21l5-18" stroke="#c9d1e0" stroke-width="3" stroke-linecap="round"/><path d="M12 10h24l-2.700 31a3 3 0 0 1-3 2.700H17.700a3 3 0 0 1-3-2.700z" fill="#fff" fill-opacity=".18"/><path d="M13.300 25h21.400l-1.200 14.200a2 2 0 0 1-2 1.800h-15a2 2 0 0 1-2-1.800z" fill="#38c39a"/><rect x="17" y="21" width="8" height="8" rx="2" transform="rotate(-12 21 25)" fill="#d9fff3" fill-opacity=".85"/>',
+  strong: '<path d="M27 18l5-15" stroke="#c9d1e0" stroke-width="3" stroke-linecap="round"/><path d="M12 10h24l-2.700 31a3 3 0 0 1-3 2.700H17.700a3 3 0 0 1-3-2.700z" fill="#fff" fill-opacity=".18"/><path d="M12.600 16h22.800l-2 23.200a2 2 0 0 1-2 1.800h-14.800a2 2 0 0 1-2-1.800z" fill="#9a7bf5"/><rect x="16" y="13" width="8" height="8" rx="2" transform="rotate(-12 20 17)" fill="#eee6ff" fill-opacity=".9"/><rect x="24" y="19" width="8" height="8" rx="2" transform="rotate(14 28 23)" fill="#eee6ff" fill-opacity=".7"/>',
+  custom: '<circle cx="24" cy="24" r="17" fill="#fff" fill-opacity=".12"/><path d="M24 16v16M16 24h16" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/>',
 };
-const dot = (k) => `<svg class="icon" viewBox="0 0 36 44" aria-hidden="true">${GLASS[k]}</svg>`;
+const dot = (k) => `<svg class="icon" viewBox="0 0 48 48" aria-hidden="true">${GLASS[k]}</svg>`;
 const HINT = { beer: '500 ml, 5%', wine: '150 ml, 12%', liquor: '50 ml, 40%', mixed: '50 ml liquor', strong: 'If not sure', custom: 'Enter size' };
 const drinkButtons = () => `<div class="drinks">${Object.entries(E.DRINKS).map(([k, d]) =>
   `<button class="drink" data-act="drink" data-type="${k}">${dot(k)}<span><b>${d.name}</b><span class="sub">${HINT[k]}</span></span></button>`).join('')}</div>`;
-const octagon = (level) => `<svg class="symbol ${level}" viewBox="0 0 96 96" aria-hidden="true"><path d="M31 6h34l25 25v34L65 90H31L6 65V31z" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><path d="M48 26v27M48 68v.1" stroke="#000" stroke-width="9" stroke-linecap="round"/></svg>`;
-const water = `<svg class="symbol" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 6c14 18 27 32 27 49a27 27 0 0 1-54 0C21 38 34 24 48 6z" fill="#64d2ff"/><path d="M35 57a14 14 0 0 0 11 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
+const octagon = (level) => `<svg class="symbol ${level}" viewBox="0 0 96 96" aria-hidden="true"><path d="M31 6h34l25 25v34L65 90H31L6 65V31z" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><path d="M48 26v27M48 68v.1" stroke="#0b0e15" stroke-width="9" stroke-linecap="round"/></svg>`;
+const MOON = '<svg class="moon" viewBox="0 0 160 160" aria-hidden="true"><circle cx="92" cy="70" r="62" fill="#a9c4ff" fill-opacity=".07"/><circle cx="92" cy="70" r="46" fill="#a9c4ff" fill-opacity=".09"/><path d="M101 40a31 31 0 1 0 21 46 26 26 0 0 1-21-46z" fill="#eef3ff"/><g fill="#dfe8ff"><circle cx="30" cy="34" r="1.800"/><circle cx="142" cy="28" r="1.400"/><circle cx="20" cy="88" r="1.200"/><circle cx="138" cy="122" r="1.800"/><circle cx="62" cy="132" r="1.300"/></g></svg>';
+const water = `<svg class="symbol drop" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 6c14 18 27 32 27 49a27 27 0 0 1-54 0C21 38 34 24 48 6z" fill="#64d2ff"/><path d="M35 57a14 14 0 0 0 11 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
 const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg>';
-const go = (act, text) => `<button class="row" data-act="${act}"><span>${text}</span>${CHEVRON}</button>`;
-const fromSober = () => `<div class="card"><p class="small soft">From sober you</p><p class="message">${esc(state.profile.message)}</p></div>`;
+const ROW_ICON = {
+  summary: '<path d="M8 8V5h11v13h-3M5 8h11v12H5z"/>', settings: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20c1-4.500 4-6 7.500-6s6.500 1.500 7.500 6"/>',
+  sos: '<path d="M7 4l3 4.500-2 2.500c1 2.500 2.500 4 5 5l2.500-2 4.500 3c0 2-1.500 3.500-3.500 3.500C10 20.500 3.500 14 3.500 7.500 3.500 5.500 5 4 7 4z"/>',
+};
+const go = (act, text) => `<button class="row" data-act="${act}"><i class="tag ${act}"><svg viewBox="0 0 24 24" aria-hidden="true">${ROW_ICON[act]}</svg></i><span>${text}</span>${CHEVRON}</button>`;
+const fromSober = () => `<div class="card quote"><p class="small soft">From sober you</p><p class="message">${esc(state.profile.message)}</p></div>`;
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
 const foodPick = (act, current) => `<div class="group">${Object.entries(E.FOOD).map(([k, f]) =>
   `<button type="button" class="row" data-act="${act}" data-food="${k}" aria-pressed="${k === current}"><span>${f.name}</span>${CHECK}</button>`).join('')}</div>`;
@@ -80,8 +87,8 @@ function start() {
   return ['start', page(`
     <h1>Tonight</h1>
     ${doctor ? `<div class="note"><div><h2>Talk to a doctor</h2><p class="soft">You have had two or more nights past your hard stop or with a memory gap. Your summary below can help.</p></div></div>` : ''}
-    <div class="card stat"><div><h2>Dry days in total</h2>${state.dry.includes(E.dayKey(Date.now())) ? '<p class="small soft">Today is counted</p>' : ''}</div><p class="num" id="dry">${n}</p></div>
-    ${fromSober()}
+    <div class="card hero">${MOON}<p class="num" id="dry">${n}</p><h2>Dry days in total</h2>${state.dry.includes(E.dayKey(Date.now())) ? '<p class="small soft">Today is counted</p>' : ''}</div>
+    ${doctor ? '' : fromSober()}
     <div class="group">${go('summary', 'Copy my summary')}${go('settings', 'Your details')}${go('sos', "Someone won't wake up")}</div>
     <div class="stack push">
       ${btn('dry', 'Not drinking tonight', 'huge go')}
@@ -100,17 +107,37 @@ function begin(n) {
 }
 
 const MIN_SHOWN = 30000;
-const STATE = ['', 'Time for water', 'Over your limit', 'Blackout level', 'Blackout level'];
-function numbers(n, now, hide) {
+const STATE = ['Estimate', 'Time for water', 'Over your limit', 'Blackout level', 'Blackout level'];
+const pill = (b) => `<span class="pill">${STATE[b]}</span>`;
+
+/** The night so far as a line, dotted up to the peak still ahead. The scale is fixed so one drink looks like one drink. */
+function chart(n, now, extra) {
+  const c = E.curve(n, now, extra);
+  if (!c) return '';
+  const W = 320, H = 60, span = Math.max(c.end, 10), top = Math.max(0.08, c.peak * 1.1);
+  const x = (t) => 7 + (t / span) * (W - 14), y = (v) => H - 5 - (v / top) * (H - 16);
+  const every = Math.max(1, Math.floor(c.points.length / 80));
+  const pts = c.points.filter(([t], i) => i % every === 0 || t === c.now || i === c.points.length - 1);
+  const line = (list) => list.map(([t, v], i) => `${i ? 'L' : 'M'}${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+  const past = pts.filter(([t]) => t <= c.now), ahead = [[c.now, c.level], ...pts.filter(([t]) => t > c.now)];
+  const rising = c.end > c.now + 0.5, last = pts.at(-1);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+      <path class="area" d="${line(pts)}L${x(last[0]).toFixed(1)} ${H}L${x(0).toFixed(1)} ${H}z"/><path class="base" d="M0 ${H - 0.5}H${W}"/>
+      ${past.length > 1 ? `<path class="past" d="${line(past)}"/>` : ''}${rising ? `<path class="ahead" d="${line(ahead)}"/><circle class="top" cx="${x(last[0]).toFixed(1)}" cy="${y(last[1]).toFixed(1)}" r="4.500"/>` : ''}
+      <circle class="halo" cx="${x(c.now).toFixed(1)}" cy="${y(c.level).toFixed(1)}" r="7"/><circle class="dot" cx="${x(c.now).toFixed(1)}" cy="${y(c.level).toFixed(1)}" r="4.500"/></svg>
+    <div class="axis small soft"><span>${time(c.start)}</span><span>${rising ? 'Peak ' + time(c.start + c.end * E.MIN) : 'Now'}</span></div>`;
+}
+
+function numbers(n, now, { hide = false, plain = false } = {}) {
   const r = E.nightEstimate(n, now), b = E.band(r.peakC, E.levels(n));
-  const rising = r.peakAt - now > MIN_SHOWN && r.peak > r.now;
+  const rising = r.peakAt - now > MIN_SHOWN && r.peak > r.now, draw = !plain && r.peakC > 0;
   const when = E.liveDrinks(n).length && r.peakC ? (rising ? 'Around ' + time(r.peakAt) : 'At its highest now') : 'No drinks counting now';
   if (hide) return '<div class="card reading"><h2>Peak</h2><p class="num">–</p></div>';
   return `<div class="card reading l${b}">
-    <div class="split"><div><h2>Peak</h2><p class="num peak">${bac(r.peakC)}</p></div>
-      <div class="side"><h2>Now</h2><p class="num now-val">${bac(r.nowC)}</p></div></div>
-    <p>${b ? `<span class="state">${STATE[b]}.</span> ` : ''}${when}</p>
-    <p class="small soft">Estimates. Your real level can be higher.</p></div>`;
+    <div class="split"><h2>Peak</h2>${pill(b)}</div>
+    <div class="split"><p class="num peak">${bac(r.peakC)}</p><div class="side"><p class="soft">Now</p><p class="num now-val">${bac(r.nowC)}</p></div></div>
+    ${draw ? chart(n, now) : ''}<p class="when${draw ? ' spare' : ''}">${when}</p>
+    <p class="small soft">Your real level can be higher.</p></div>`;
 }
 
 function current(n, now) {
@@ -129,11 +156,11 @@ function nightHome(n, now, hide) {
   const any = E.liveDrinks(n).length > 0;
   return ['night', page(`
     <h1>Tonight</h1>
-    ${numbers(n, now, hide)}
+    ${numbers(n, now, { hide })}
     ${any && !hide ? current(n, now) : ''}
     ${early(n, now)}
     <div class="push"><h2 class="head">Tap first, then pick up the glass</h2>${drinkButtons()}</div>
-    <div class="links">${undoLink(n, now)}${link('ate', any ? 'I just ate' : `Food: ${E.FOOD[n.food].name}`)}${E.canCancel(n) ? link('cancel-night', 'Not drinking') : link('sos', 'Emergency')}</div>`)];
+    <div class="links">${undoLink(n, now)}${link('ate', any ? 'I just ate' : `Food: ${E.FOOD[n.food].name}`)}${E.canCancel(n) ? link('cancel-night', 'Not drinking') : link('sos', 'Emergency')}</div>`, hide ? '' : toneOf(E.band(E.nightEstimate(n, now).peakC, E.levels(n))))];
 }
 
 function done(n, now) {
@@ -142,49 +169,49 @@ function done(n, now) {
     <h1>Done for tonight. Go home.</h1>
     ${care ? '<div class="note"><p>No more alcohol. Stay with someone. Sleep on your side with someone checking on you.</p></div>' : ''}
     ${fromSober()}
-    ${numbers(n, now)}
+    ${numbers(n, now, { plain: care })}
     ${E.canFinish(n, now) || E.canFast(n, now) ? current(n, now) : ''}
     <div class="stack push">${early(n, now)}${rideButton()}${care ? btn('friend', 'Show this to a friend', 'mid') : ''}</div>
-    <div class="links">${undoLink(n, now)}${link('more', 'I drank more')}${link('sos', 'Emergency')}</div>`)];
+    <div class="links">${undoLink(n, now)}${link('more', 'I drank more')}${link('sos', 'Emergency')}</div>`, care ? 'hot' : 'warm')];
 }
 
-/** The number that triggered the stop, in the same card style as everywhere else. */
-const level = (b, c, label) => `<div class="card reading l${b}"><h2>${label}</h2><p class="num peak">${bac(c)}</p><p class="state">${STATE[b]}</p>
-    <p class="small soft">Estimates. Your real level can be higher.</p></div>`;
+/** The number that triggered the stop, with the curve that leads there. */
+const level = (b, c, label, extra) => `<div class="card reading l${b}"><div class="split"><h2>${label}</h2>${pill(b)}</div><p class="num peak">${bac(c)}</p>
+    ${chart(state.night, extra ? extra.start : E.clock(state, Date.now()), extra)}<p class="small soft">Your real level can be higher.</p></div>`;
 
 function gate(g) {
-  const x = bac(g.peakC), card = level(g.band, g.peakC, 'Peak with this drink');
+  const x = bac(g.peakC), card = level(g.band, g.peakC, 'Peak with this drink', g.drink);
   if (g.band === E.BIG) return ['gate-big', page(`
     <h1 class="stop">STOP.</h1><p class="t2">This drink takes you into blackout level. Do not drink it.</p>${card}
     <div class="stack push">${btn('skip', 'Put it down', 'huge go')}${btn('friend', 'Show this to a friend')}</div>
-    <div class="links"><button class="link hold" data-hold="drank">I already drank it (hold for 3 seconds)</button></div>`)];
+    <div class="links"><button class="link hold" data-hold="drank">I already drank it (hold for 3 seconds)</button></div>`, 'hot')];
   const links = `<div class="links">${link('drank', 'I already drank it')}${link('wrong', 'Wrong button')}</div>`;
   if (g.band === E.DANGER) return ['gate-danger', page(`
     ${octagon('hot')}<h1>Blackout likely. No more alcohol. Stay with someone.</h1>${card}
-    <div class="stack push">${btn('skip', 'Skip it', 'huge go')}${btn('friend', 'Show this to a friend')}</div>${links}`)];
+    <div class="stack push">${btn('skip', 'Skip it', 'huge go')}${btn('friend', 'Show this to a friend')}</div>${links}`, 'hot')];
   return ['gate-hard', page(`
-    ${octagon('warm')}<h1>This drink takes you to about ${x}. That's over your limit.</h1>${fromSober()}
-    <div class="push">${btn('skip', 'Skip it', 'huge go')}</div>${links}`)];
+    ${octagon('warm')}<h1>This drink takes you to about ${x}. That's over your limit.</h1>${card}${fromSober()}
+    <div class="push">${btn('skip', 'Skip it', 'huge go')}</div>${links}`, 'warm')];
 }
 
 function alert(a) { // the drink is already logged, so there is nothing left to skip
   const x = bac(a.peakC), card = level(a.band, a.peakC, 'Peak');
   if (a.band === E.BIG) return ['alert-big', page(`
     <h1 class="stop">STOP.</h1><p class="t2">You are heading for blackout level. Do not drink any more.</p>${card}
-    <div class="stack push">${btn('dismiss', 'Put it down', 'huge go')}${btn('friend', 'Show this to a friend')}</div>`)];
+    <div class="stack push">${btn('dismiss', 'Put it down', 'huge go')}${btn('friend', 'Show this to a friend')}</div>`, 'hot')];
   if (a.band === E.DANGER) return ['alert-danger', page(`
     ${octagon('hot')}<h1>Blackout likely. No more alcohol. Stay with someone.</h1>${card}
-    <div class="stack push">${btn('dismiss', "I'm stopping", 'huge go')}${btn('friend', 'Show this to a friend')}</div>`)];
+    <div class="stack push">${btn('dismiss', "I'm stopping", 'huge go')}${btn('friend', 'Show this to a friend')}</div>`, 'hot')];
   return ['alert-hard', page(`
-    ${octagon('warm')}<h1>You are heading for about ${x}. That's over your limit.</h1>${fromSober()}
-    <div class="push">${btn('dismiss', "I'm stopping", 'huge go')}</div>`)];
+    ${octagon('warm')}<h1>You are heading for about ${x}. That's over your limit.</h1>${card}${fromSober()}
+    <div class="push">${btn('dismiss', "I'm stopping", 'huge go')}</div>`, 'warm')];
 }
 
 const care = () => ['care', page(`
     ${octagon('hot')}<h1>Don't be alone tonight.</h1>
     <div class="group"><p class="row">Get a ride.</p><p class="row">Sleep on your side with someone checking on you.</p></div>
     <div class="stack push">${rideButton()}${btn('friend', 'Show this to a friend')}</div>
-    <div class="links">${link('dismiss', 'Continue')}${link('sos', 'Emergency')}</div>`)];
+    <div class="links">${link('dismiss', 'Continue')}${link('sos', 'Emergency')}</div>`, 'hot')];
 
 const warn = (w, n, now) => ['warn', sheet(`${water}
     <h1>${w.nudge ? 'Switch to water or a soft drink now.' : 'You are drinking fast.'}</h1>
@@ -217,7 +244,7 @@ const sosPage = () => ['sos', page(`
     <div class="group"><p class="row">can't be woken</p><p class="row">is breathing slowly</p><p class="row">vomits while passed out</p></div>
     <p class="t2">Roll them onto their side. Stay with them.</p>
     <div class="push"><a class="btn huge go" href="tel:103">Call 103</a></div>
-    <div class="links">${link('close', 'Back')}</div>`)];
+    <div class="links">${link('close', 'Back')}</div>`, 'hot')];
 
 const friend = () => ['friend', page(`
     <h1>I've had too much. Please don't give me more alcohol, stay with me and help me get home.</h1>
