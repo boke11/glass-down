@@ -1,5 +1,5 @@
 // Change VERSION whenever any file changes, so phones pick up the new copy.
-const VERSION = 'glass-down-5';
+const VERSION = 'glass-down-6';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'engine.js', 'db.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

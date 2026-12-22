@@ -79,8 +79,15 @@ function setup() {
       ${Object.keys(errors).length ? '<p class="bad" role="alert">Some answers above need fixing.</p>' : ''}
     </form>
     ${btn('save-profile', 'Save', 'huge go')}
-    ${editing ? `<div class="links">${link('close', 'Back without saving')}</div>` : ''}`)];
+    ${editing ? `<div class="links">${link('close', 'Back without saving')}${link('erase-ask', 'Reset app', 'danger')}</div>` : ''}`)];
 }
+
+/** Only reachable between nights, so it can never clear a stop that is on. */
+const canErase = () => !!state.profile && !state.night && !state.awaiting;
+const erase = () => ['erase', sheet(`<h1>Reset the app?</h1>
+    <p>This deletes your details, dry days and history from this phone. It cannot be undone.</p>
+    <p class="soft">To keep a record, go back and use "Copy my summary" first.</p>
+    <div class="stack">${btn('close', 'Keep my data', 'huge go')}${btn('erase', 'Delete everything', 'huge danger')}</div>`, setup())];
 
 function start() {
   const doctor = E.flagged(state), n = state.dry.length;
@@ -274,6 +281,7 @@ function view() {
   const now = E.clock(state, Date.now()), n = state.night;
   if (over?.v === 'sos') return sosPage();
   if (over?.v === 'friend' && n) return friend();
+  if (over?.v === 'erase' && canErase()) return erase();
   if (!state.profile || (over?.v === 'settings' && !n)) return setup();
   if (state.awaiting) return checkin(state.awaiting);
   if (over?.v === 'summary') return summaryPage();
@@ -333,6 +341,12 @@ const actions = {
     const p = state.profile;
     form = { ...p, kg: String(p.kg), m: String(p.m), age: String(p.age), ride: p.ride.replace(/^tel:/, '') };
     errors = {}; backTo('settings');
+  },
+  'erase-ask'() { if (canErase()) over = { v: 'erase', back: over }; },
+  erase() {
+    if (over?.v !== 'erase' || !canErase()) return;
+    state = E.newState(); form = {}; errors = {}; over = null;
+    return true;
   },
   'save-profile'() {
     const r = E.readProfile(form);
