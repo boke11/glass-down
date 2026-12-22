@@ -16,7 +16,7 @@ body { color: var(--label); font: 400 var(--t3) var(--sans); -webkit-font-smooth
 button, a, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-user-select: none; user-select: none; }
 :focus, #app:focus-visible { outline: none; }
-:focus-visible:not(#app) { outline: 3px solid #fff; outline-offset: 2px; }
+:where(:focus-visible:not(#app)) { outline: 3px solid #fff; outline-offset: 2px; }
 
 /* The light behind the screen follows the level */
 .lit::before { content: ''; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(120% 60% at 50% -12%, rgba(58, 98, 214, .38), transparent 70%); }
@@ -137,6 +137,12 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 400 var(--t4) var(--
 .symbol { width: 3.5rem; height: 3.5rem; }
 .symbol.warm { filter: drop-shadow(0 0 18px rgba(255, 150, 30, .55)); } .symbol.hot { filter: drop-shadow(0 0 20px rgba(255, 60, 50, .7)); } .symbol.drop { filter: drop-shadow(0 0 18px rgba(100, 210, 255, .45)); }
 .sheet .symbol { margin-left: .25rem; }
+
+.title { display: flex; align-items: center; gap: .75rem; } .sheet > h2 { padding: 0 .5rem; }
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.chips button { min-height: 3.5rem; border-radius: 1rem; background: var(--raised); box-shadow: inset 0 0 0 1px var(--edge), var(--light); font: 600 var(--t3) var(--round); }
+.chips button[aria-pressed=true] { background: #fff; color: #0b0e15; }
+.sheet > .links { margin-top: -.25rem; }
 
 /* Stop screens: same black and cards, with the status colour in the icon, the number and STOP */
 .symbol.warm { color: var(--orange); } .symbol.hot, h1.stop { color: #ff453a; }

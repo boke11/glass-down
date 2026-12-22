@@ -92,7 +92,7 @@ export function estimate(drinks, water, now, trace) {
 
 /* ---------- state ---------- */
 
-export const newState = () => ({ v: 1, profile: null, night: null, awaiting: null, history: [], dry: [], lastCustom: null });
+export const newState = () => ({ v: 1, profile: null, night: null, awaiting: null, history: [], dry: [], sizes: {} });
 
 /** Validates raw form strings. Returns { profile } or { errors }. */
 export function readProfile(f) {

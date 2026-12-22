@@ -34,9 +34,20 @@ const GLASS = {
   custom: '<circle cx="24" cy="24" r="17" fill="#fff" fill-opacity=".12"/><path d="M24 16v16M16 24h16" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/>',
 };
 const dot = (k) => `<svg class="icon" viewBox="0 0 48 48" aria-hidden="true">${GLASS[k]}</svg>`;
-const HINT = { beer: '500 ml, 5%', wine: '150 ml, 12%', liquor: '50 ml, 40%', mixed: '50 ml liquor', strong: 'If not sure', custom: 'Enter size' };
+/** Common sizes in ml and strengths in %. For mixed drinks the size is the liquor inside. Anything else can be typed in. */
+const SIZES = {
+  beer: { ml: [330, 450, 500, 1000], abv: [4, 5, 6, 8] },
+  wine: { ml: [125, 150, 200, 250], abv: [11, 12, 13, 15] },
+  liquor: { ml: [30, 40, 50, 100], abv: [35, 40, 45, 60] },
+  mixed: { ml: [30, 40, 50, 60], abv: [35, 40, 45, 60] },
+  strong: { ml: [80, 100, 120, 150], abv: [35, 40, 45, 60] },
+};
+const percent = (abv) => +(abv * 100).toFixed(2);
+/** What was chosen last time for this drink, else the standard size. */
+const usual = (type) => state.sizes[type] ?? (type === 'custom' ? null : E.DRINKS[type]);
+const hint = (type) => (type === 'custom' ? 'Enter size' : type === 'strong' ? 'If not sure' : `${usual(type).ml} ml, ${percent(usual(type).abv)}%`);
 const drinkButtons = () => `<div class="drinks">${Object.entries(E.DRINKS).map(([k, d]) =>
-  `<button class="drink" data-act="drink" data-type="${k}">${dot(k)}<span><b>${d.name}</b><span class="sub">${HINT[k]}</span></span></button>`).join('')}</div>`;
+  `<button class="drink" data-act="drink" data-type="${k}">${dot(k)}<span><b>${d.name}</b><span class="sub">${hint(k)}</span></span></button>`).join('')}</div>`;
 const octagon = (level) => `<svg class="symbol ${level}" viewBox="0 0 96 96" aria-hidden="true"><path d="M31 6h34l25 25v34L65 90H31L6 65V31z" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><path d="M48 26v27M48 68v.1" stroke="#0b0e15" stroke-width="9" stroke-linecap="round"/></svg>`;
 const MOON = '<svg class="moon" viewBox="0 0 160 160" aria-hidden="true"><circle cx="92" cy="70" r="62" fill="#a9c4ff" fill-opacity=".07"/><circle cx="92" cy="70" r="46" fill="#a9c4ff" fill-opacity=".09"/><path d="M101 40a31 31 0 1 0 21 46 26 26 0 0 1-21-46z" fill="#eef3ff"/><g fill="#dfe8ff"><circle cx="30" cy="34" r="1.800"/><circle cx="142" cy="28" r="1.400"/><circle cx="20" cy="88" r="1.200"/><circle cx="138" cy="122" r="1.800"/><circle cx="62" cy="132" r="1.300"/></g></svg>';
 const water = `<svg class="symbol drop" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 6c14 18 27 32 27 49a27 27 0 0 1-54 0C21 38 34 24 48 6z" fill="#64d2ff"/><path d="M35 57a14 14 0 0 0 11 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
@@ -236,11 +247,21 @@ const picker = (n, now) => ['picker', page(`
     ${btn('close', "That's all", 'huge go')}
     <div class="links">${undoLink(n, now)}</div>`)];
 
-const custom = () => ['custom', page(`
-    <h1>Custom drink</h1>
-    <form novalidate><div><div class="group">${input('ml', 'Size in ml', 'inputmode="decimal" placeholder="330"')}${input('abv', 'Strength in %', 'inputmode="decimal" placeholder="5"')}</div>
-      <p class="foot">Look on the bottle. If you are not sure, go higher.</p></div></form>
-    <div class="push">${btn('custom-add', "I'm starting it", 'go huge')}</div><div class="links">${link('custom-back', 'Back')}</div>`)];
+const chips = (name, unit) => (list) => `<div class="chips">${list.map((v) =>
+  `<button type="button" data-act="chip" data-name="${name}" data-value="${v}" aria-pressed="${Number(form[name]) === v}">${v}${unit}</button>`).join('')}</div>`;
+
+function measure(n, now) {
+  const { type, back } = over, s = SIZES[type], liquorIn = type === 'mixed' || type === 'strong';
+  const size = liquorIn ? 'Liquor in it' : 'Size';
+  const c = E.readCustom(form), behind = back?.v === 'picker' ? picker(n, now) : nightHome(n, now);
+  return ['measure', sheet(`<div class="title">${dot(type)}<h1>${E.DRINKS[type].name}</h1></div>
+    ${form.exact ? `<div class="group">${input('ml', `${size} in ml`, 'inputmode="decimal"')}${input('abv', 'Strength in %', 'inputmode="decimal"')}</div>
+      <p class="small soft">Not sure? Go higher.</p>`
+    : `<h2>${size}, ml</h2>${chips('ml', '')(s.ml)}<h2>${liquorIn ? 'Liquor strength' : 'Strength'}</h2>${chips('abv', '%')(s.abv)}
+      <p class="small soft">${c.errors ? '' : `About ${Math.round(c.ml * c.abv * 0.789)} g of alcohol. `}Not sure? Go higher.</p>`}
+    <div class="stack">${btn('add-drink', back?.v === 'picker' ? 'Add it' : "I'm starting it", 'huge go')}</div>
+    <div class="links">${link('close', 'Back')}${s ? link('exact', form.exact ? 'Common sizes' : 'Other size') : ''}</div>`, behind)];
+}
 
 const ate = (n) => ['ate', page(`
     <h1>${E.canCancel(n) ? 'Have you eaten?' : 'How full are you now?'}</h1>
@@ -291,7 +312,7 @@ function view() {
   const s = n.screen;
   if (s) return s.kind === 'begin' ? begin(n) : s.kind === 'gate' ? gate(s) : s.kind === 'alert' ? alert(s) : s.kind === 'care' ? care() : warn(s, n, now);
   if (ask && E.shouldAsk(n, now)) return since(n, now);
-  if (over?.v === 'custom') return custom();
+  if (over?.v === 'measure') return measure(n, now);
   if (over?.v === 'picker') return picker(n, now);
   if (over?.v === 'ate') return ate(n);
   if (over?.v === 'checkin') return checkin(n);
@@ -334,7 +355,7 @@ const actions = {
   sos() { over = { v: 'sos', back: over }; },
   friend() { over = { v: 'friend', back: over }; },
   close() {
-    const wasForm = ['settings', 'checkin'].includes(over?.v);
+    const wasForm = ['settings', 'checkin', 'measure'].includes(over?.v);
     over = over?.back ?? null;
     if (wasForm) { form = {}; errors = {}; }
   },
@@ -364,26 +385,29 @@ const actions = {
   food(el) { E.setFood(state, el.dataset.food); return true; },
   'food-close'(el) { E.setFood(state, el.dataset.food); over = null; return true; },
   dismiss() { E.dismiss(state); return true; },
-  drink(el, now) {
-    if (el.dataset.type === 'custom') {
-      const c = state.lastCustom;
-      form = c ? { ml: String(c.ml), abv: String(+(c.abv * 100).toFixed(2)) } : {};
-      errors = {}; over = { v: 'custom', back: over };
-      return;
+  drink(el) {
+    const type = el.dataset.type, u = usual(type), s = SIZES[type];
+    form = u ? { ml: String(u.ml), abv: String(percent(u.abv)) } : {};
+    form.exact = !s || !s.ml.includes(u.ml) || !s.abv.includes(percent(u.abv));
+    errors = {}; over = { v: 'measure', type, back: over };
+  },
+  chip(el) { form[el.dataset.name] = el.dataset.value; },
+  exact() {
+    const s = SIZES[over.type];
+    form.exact = !form.exact; errors = {};
+    if (!form.exact) { // back to the buttons: something must be selected, so round up to the next one
+      for (const k of ['ml', 'abv']) form[k] = String(s[k].find((v) => v >= Number(String(form[k]).replace(',', '.'))) ?? s[k].at(-1));
     }
-    E.tapDrink(state, now, { type: el.dataset.type });
+  },
+  'add-drink'(el, now) {
+    const c = E.readCustom(form), { type, back } = over;
+    errors = c.errors ?? {};
+    if (c.errors) return;
+    state.sizes[type] = c; form = {}; over = back ?? null;
+    E.tapDrink(state, now, { type, ...c });
     lockedUntil = performance.now() + 700;
     return true;
   },
-  'custom-add'(el, now) {
-    const c = E.readCustom(form);
-    errors = c.errors ?? {};
-    if (c.errors) return;
-    state.lastCustom = c; form = {}; over = over.back ?? null;
-    E.tapDrink(state, now, { type: 'custom', ...c });
-    return true;
-  },
-  'custom-back'() { form = {}; errors = {}; over = over.back ?? null; },
   skip(el, now) { E.answerGate(state, now, 'skip'); over = null; return true; },
   wrong(el, now) { E.answerGate(state, now, 'wrong'); return true; },
   drank(el, now) { E.answerGate(state, now, 'drank'); return true; },
@@ -445,7 +469,7 @@ root.addEventListener('keyup', holdEnd);
 
 /* Time */
 function refresh() {
-  if (!state || pointerDown || holdTimer) return;
+  if (!state || pointerDown || holdTimer || document.activeElement?.matches('input, textarea')) return; // never disturb a tap or typing
   if (E.rollover(state, Date.now())) { over = over?.v === 'sos' ? { v: 'sos' } : null; form = {}; errors = {}; commit(); } else render();
 }
 async function opened() {
@@ -458,6 +482,8 @@ async function opened() {
       return;
     }
   }
+  state.sizes ??= {}; // data saved by an older version
+  delete state.lastCustom;
   ask = true;
   pointerDown = false;
   refresh();
