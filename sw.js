@@ -1,7 +1,7 @@
 // Change VERSION whenever any file changes, so phones pick up the new copy.
-const VERSION = 'glass-down-1';
+const VERSION = 'glass-down-2';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'engine.js', 'db.js', 'manifest.webmanifest',
-  'fonts/atkinson.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION)

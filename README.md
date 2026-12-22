@@ -15,4 +15,3 @@ Deleting the home screen app deletes the data. Use "Copy my summary" as a backup
 - `app.js`, `app.css`: screens. `db.js`: IndexedDB. `sw.js`: offline copy.
 - Change `VERSION` in `sw.js` every time you change a file, or phones keep the old copy.
 
-Font: Atkinson Hyperlegible Next, licence in `fonts/LICENSE`.
